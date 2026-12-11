@@ -1,0 +1,1491 @@
+```html
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AZYRA STUDIO | Ankita Jain — Lead Web Developer</title>
+  <!-- Tailwind CSS for responsive layout & utility styling -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Plus Jakarta Sans, Playfair Display & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            obsidian: '#111112',
+            charcoal: '#19191B',
+            graphite: '#222225',
+            copper: {
+              light: '#ECC0A6',
+              DEFAULT: '#C98867',
+              dark: '#96583B',
+              deep: '#5E3522'
+            },
+            ivory: '#F5F4F2'
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            serif: ['"Playfair Display"', 'serif'],
+            mono: ['"JetBrains Mono"', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* ==========================================================================
+       CUSTOM BRAND STYLES: MATTE CHARCOAL & BRUSHED ROSE-GOLD / COPPER FOIL
+       ========================================================================== */
+    :root {
+      --copper-grad: linear-gradient(135deg, #F0C6AE 0%, #C98867 48%, #96583B 100%);
+      --copper-grad-hover: linear-gradient(135deg, #F7D7C4 0%, #D99B7B 50%, #A96747 100%);
+      --card-surface: radial-gradient(circle at 20% 20%, #222225 0%, #141416 70%, #0E0E10 100%);
+    }
+
+    body {
+      background-color: #111112;
+      color: #F5F4F2;
+      overflow-x: hidden;
+    }
+
+    /* Subtle noise texture inspired by matte luxury cardstock */
+    .matte-grain {
+      background-image: radial-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 0);
+      background-size: 24px 24px;
+    }
+
+    /* Metallic Copper Text Gradient */
+    .text-copper-foil {
+      background: var(--copper-grad);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* Metallic Copper Button */
+    .btn-copper {
+      background: var(--copper-grad);
+      color: #111112;
+      font-weight: 700;
+      transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 8px 24px -6px rgba(201, 136, 103, 0.38);
+    }
+    .btn-copper:hover {
+      background: var(--copper-grad-hover);
+      transform: translateY(-2px);
+      box-shadow: 0 12px 30px -4px rgba(201, 136, 103, 0.55);
+    }
+
+    /* Metallic Border Wrapper */
+    .copper-border-card {
+      position: relative;
+      background: #18181A;
+      border: 1px solid rgba(201, 136, 103, 0.28);
+      transition: all 0.35s ease;
+    }
+    .copper-border-card:hover {
+      border-color: rgba(236, 192, 166, 0.75);
+      box-shadow: 0 18px 40px -15px rgba(201, 136, 103, 0.22);
+      transform: translateY(-4px);
+    }
+
+    /* 3D Interactive Business Card Tilt Effect */
+    .business-card-frame {
+      background: var(--card-surface);
+      border: 2px solid #C98867;
+      box-shadow:
+        0 25px 60px -15px rgba(0, 0, 0, 0.85),
+        0 0 0 1px rgba(240, 198, 174, 0.25) inset;
+      transition: transform 0.25s ease-out;
+    }
+
+    /* Page Transition Animation */
+    .page-view {
+      display: none;
+      animation: fadeSlideUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .page-view.active {
+      display: block;
+    }
+
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #111112;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #4B3328;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #C98867;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-copper selection:text-obsidian">
+
+  <!-- ========================================================================
+       GLOBAL TOAST NOTIFICATION (Replaces browser alerts cleanly)
+       ======================================================================== -->
+  <div id="toast-container" class="fixed bottom-6 right-6 z-50 flex flex-col gap-3 pointer-events-none"></div>
+
+  <!-- ========================================================================
+       CONTEXTUAL TOP BAR WHEN VIEWING A CLIENT DEMO PAGE
+       ======================================================================== -->
+  <div id="demo-switcher-banner" class="hidden sticky top-0 z-50 bg-obsidian/95 backdrop-blur-md border-b border-copper/40 px-4 py-2.5 shadow-xl">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <button onclick="navigateTo('home')" class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-copper/15 hover:bg-copper hover:text-obsidian text-copper-light text-xs sm:text-sm font-semibold border border-copper/40 transition">
+        <i class="fa-solid fa-arrow-left"></i>
+        <span>Back to Azyra Studio Portfolio</span>
+      </button>
+
+      <div class="flex items-center gap-2 text-xs text-ivory/70">
+        <span class="hidden md:inline">Live Client Showcase by <strong class="text-copper-light">Ankita Jain</strong>:</span>
+        <select id="quick-page-select" onchange="navigateTo(this.value)" class="bg-charcoal text-ivory border border-copper/40 rounded-lg px-3 py-1.5 text-xs font-medium focus:outline-none focus:border-copper">
+          <option value="home">00. Azyra Studio (Main Portfolio)</option>
+          <option value="salon">01. Aura & Velvet (Luxury Salon)</option>
+          <option value="study">02. ScholarForge (EdTech & Study)</option>
+          <option value="boutique">03. Zari & Loom (Fashion Boutique)</option>
+          <option value="music">04. Raga & Bass (Music Studio)</option>
+          <option value="cafe">05. Copper Bean (Artisan Cafe)</option>
+          <option value="motel">06. Highway Hearth (Boutique Motel)</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MAIN PORTFOLIO NAVIGATION HEADER (Shown on Main Home Page)
+       ======================================================================== -->
+  <header id="main-navbar" class="sticky top-0 z-40 bg-obsidian/90 backdrop-blur-md border-b border-copper/20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+      <!-- Brand Logo SVG matching Business Card -->
+      <a href="#top" onclick="navigateTo('home')" class="flex items-center gap-3 group">
+        <svg class="w-10 h-10 shrink-0 transition-transform duration-300 group-hover:scale-105" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="azyraCopperGrad" x1="15" y1="15" x2="105" y2="105" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#F2C9B2"/>
+              <stop offset="50%" stop-color="#C98867"/>
+              <stop offset="100%" stop-color="#8F5135"/>
+            </linearGradient>
+          </defs>
+          <!-- Stylized 'A' -->
+          <path d="M55 18L22 98H37L45 77H75L83 98H98L65 18H55ZM50 64L60 38L70 64H50Z" fill="url(#azyraCopperGrad)"/>
+          <!-- Swooshing Ribbon Accent -->
+          <path d="M23 96C34 73 56 76 78 52C68 74 47 78 36 96H23Z" fill="#F4D3BF"/>
+          <!-- 4-Point Sparkle Star -->
+          <path d="M90 16L93.5 29.5L107 33L93.5 36.5L90 50L86.5 36.5L73 33L86.5 29.5L90 16Z" fill="url(#azyraCopperGrad)"/>
+        </svg>
+        <div>
+          <span class="block text-lg sm:text-xl font-extrabold tracking-widest text-ivory leading-none">AZYRA STUDIO</span>
+          <span class="block text-[10px] tracking-[0.22em] text-copper-light uppercase mt-1">Web & Digital Solutions</span>
+        </div>
+      </a>
+
+      <!-- Desktop Navigation -->
+      <nav class="hidden lg:flex items-center gap-7 text-sm font-medium text-ivory/80">
+        <a href="#about" class="hover:text-copper-light transition">About</a>
+        <a href="#services" class="hover:text-copper-light transition">Services</a>
+        <!-- Dropdown for 6 Showcase Pages -->
+        <div class="relative group py-6">
+          <button class="flex items-center gap-1.5 text-copper-light font-semibold hover:text-ivory transition">
+            <span>Live Demo Sites (6)</span>
+            <i class="fa-solid fa-chevron-down text-[10px]"></i>
+          </button>
+          <div class="absolute left-0 top-full w-72 rounded-2xl bg-charcoal border border-copper/35 shadow-2xl p-2 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200">
+            <button onclick="navigateTo('salon')" class="w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-copper/15 flex items-center gap-3 transition">
+              <span class="w-8 h-8 rounded-lg bg-copper/20 text-copper-light flex items-center justify-center"><i class="fa-solid fa-spa"></i></span>
+              <div>
+                <p class="text-xs font-bold text-ivory">Aura & Velvet</p>
+                <p class="text-[11px] text-ivory/60">Luxury Salon & Spa Page</p>
+              </div>
+            </button>
+            <button onclick="navigateTo('study')" class="w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-copper/15 flex items-center gap-3 transition">
+              <span class="w-8 h-8 rounded-lg bg-copper/20 text-copper-light flex items-center justify-center"><i class="fa-solid fa-graduation-cap"></i></span>
+              <div>
+                <p class="text-xs font-bold text-ivory">ScholarForge Academy</p>
+                <p class="text-[11px] text-ivory/60">EdTech & Study Portal</p>
+              </div>
+            </button>
+            <button onclick="navigateTo('boutique')" class="w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-copper/15 flex items-center gap-3 transition">
+              <span class="w-8 h-8 rounded-lg bg-copper/20 text-copper-light flex items-center justify-center"><i class="fa-solid fa-gem"></i></span>
+              <div>
+                <p class="text-xs font-bold text-ivory">Zari & Loom Couture</p>
+                <p class="text-[11px] text-ivory/60">Designer Fashion Boutique</p>
+              </div>
+            </button>
+            <button onclick="navigateTo('music')" class="w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-copper/15 flex items-center gap-3 transition">
+              <span class="w-8 h-8 rounded-lg bg-copper/20 text-copper-light flex items-center justify-center"><i class="fa-solid fa-headphones"></i></span>
+              <div>
+                <p class="text-xs font-bold text-ivory">Raga & Bass Records</p>
+                <p class="text-[11px] text-ivory/60">Music Studio & Beat Player</p>
+              </div>
+            </button>
+            <button onclick="navigateTo('cafe')" class="w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-copper/15 flex items-center gap-3 transition">
+              <span class="w-8 h-8 rounded-lg bg-copper/20 text-copper-light flex items-center justify-center"><i class="fa-solid fa-mug-hot"></i></span>
+              <div>
+                <p class="text-xs font-bold text-ivory">Copper Bean Roastery</p>
+                <p class="text-[11px] text-ivory/60">Artisan Cafe & Menu</p>
+              </div>
+            </button>
+            <button onclick="navigateTo('motel')" class="w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-copper/15 flex items-center gap-3 transition">
+              <span class="w-8 h-8 rounded-lg bg-copper/20 text-copper-light flex items-center justify-center"><i class="fa-solid fa-bed"></i></span>
+              <div>
+                <p class="text-xs font-bold text-ivory">The Highway Hearth</p>
+                <p class="text-[11px] text-ivory/60">Boutique Motel & Booking</p>
+              </div>
+            </button>
+          </div>
+        </div>
+        <a href="#portfolio" class="hover:text-copper-light transition">Work Showcase</a>
+        <a href="#contact" class="hover:text-copper-light transition">Contact</a>
+      </nav>
+
+      <!-- CTA & Mobile Toggle -->
+      <div class="flex items-center gap-3">
+        <a href="#contact" class="hidden sm:inline-flex items-center gap-2 px-5 py-2.5 rounded-full btn-copper text-xs uppercase tracking-wider">
+          <span>Start a Project</span>
+          <i class="fa-solid fa-arrow-up-right-from-square"></i>
+        </a>
+        <button id="mobile-menu-btn" onclick="toggleMobileMenu()" class="lg:hidden p-2.5 rounded-xl bg-charcoal border border-copper/30 text-copper-light">
+          <i class="fa-solid fa-bars text-lg"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div id="mobile-menu" class="hidden lg:hidden bg-charcoal border-t border-copper/25 px-5 py-5 space-y-4">
+      <div class="grid grid-cols-2 gap-2 text-sm">
+        <a href="#about" onclick="toggleMobileMenu()" class="py-2 text-ivory/80 hover:text-copper-light">About Ankita</a>
+        <a href="#services" onclick="toggleMobileMenu()" class="py-2 text-ivory/80 hover:text-copper-light">Services</a>
+        <a href="#portfolio" onclick="toggleMobileMenu()" class="py-2 text-ivory/80 hover:text-copper-light">Work Showcase</a>
+        <a href="#contact" onclick="toggleMobileMenu()" class="py-2 text-ivory/80 hover:text-copper-light">Contact</a>
+      </div>
+      <div class="pt-3 border-t border-copper/20">
+        <p class="text-xs uppercase tracking-widest text-copper-light mb-2.5 font-semibold">Explore 6 Live Client Pages:</p>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="navigateTo('salon'); toggleMobileMenu()" class="p-2.5 rounded-xl bg-obsidian border border-copper/25 text-left text-xs font-semibold text-ivory hover:border-copper">01. Luxury Salon</button>
+          <button onclick="navigateTo('study'); toggleMobileMenu()" class="p-2.5 rounded-xl bg-obsidian border border-copper/25 text-left text-xs font-semibold text-ivory hover:border-copper">02. Study Academy</button>
+          <button onclick="navigateTo('boutique'); toggleMobileMenu()" class="p-2.5 rounded-xl bg-obsidian border border-copper/25 text-left text-xs font-semibold text-ivory hover:border-copper">03. Fashion Boutique</button>
+          <button onclick="navigateTo('music'); toggleMobileMenu()" class="p-2.5 rounded-xl bg-obsidian border border-copper/25 text-left text-xs font-semibold text-ivory hover:border-copper">04. Music Studio</button>
+          <button onclick="navigateTo('cafe'); toggleMobileMenu()" class="p-2.5 rounded-xl bg-obsidian border border-copper/25 text-left text-xs font-semibold text-ivory hover:border-copper">05. Artisan Cafe</button>
+          <button onclick="navigateTo('motel'); toggleMobileMenu()" class="p-2.5 rounded-xl bg-obsidian border border-copper/25 text-left text-xs font-semibold text-ivory hover:border-copper">06. Boutique Motel</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       PAGE 0: MAIN PORTFOLIO WEBSITE (AZYRA STUDIO — ANKITA JAIN)
+       ======================================================================== -->
+  <main id="page-home" class="page-view active matte-grain relative">
+    <!-- Subtle Background Embossed Code/Wireframe Motifs matching the business card -->
+    <div class="pointer-events-none absolute inset-0 overflow-hidden opacity-[0.045]" aria-hidden="true">
+      <div class="absolute top-24 left-8 font-mono text-7xl text-copper select-none">&lt;/&gt;</div>
+      <div class="absolute top-96 right-12 w-64 h-44 border-2 border-copper rounded-2xl rotate-12"></div>
+      <div class="absolute bottom-1/3 left-10 w-52 h-80 border-2 border-copper rounded-3xl -rotate-6"></div>
+    </div>
+
+    <!-- HERO SECTION -->
+    <section id="top" class="relative pt-14 pb-20 lg:pt-24 lg:pb-28 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+      <div class="grid lg:grid-cols-12 gap-12 items-center">
+        <!-- Left Column: Copy & Actions -->
+        <div class="lg:col-span-7 space-y-6">
+          <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-charcoal border border-copper/35 text-xs font-medium text-copper-light">
+            <span class="w-2 h-2 rounded-full bg-copper animate-pulse"></span>
+            <span>Available for Bespoke Web & Digital Projects • Indore, India</span>
+          </div>
+
+          <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.12]">
+            Crafting High-Impact <span class="text-copper-foil">Digital Experiences</span> That Elevate Brands.
+          </h1>
+
+          <p class="text-base sm:text-lg text-ivory/75 max-w-2xl leading-relaxed">
+            Hi, I’m <strong class="text-ivory font-semibold">Ankita Jain</strong>, Lead Web Developer at <strong class="text-copper-light font-semibold">AZYRA STUDIO</strong>. We design and engineer responsive, luxury-grade websites, e-commerce platforms, and custom web applications tailored to convert visitors into loyal clients.
+          </p>
+
+          <div class="flex flex-wrap items-center gap-4 pt-2">
+            <a href="#portfolio" class="px-7 py-3.5 rounded-full btn-copper text-sm inline-flex items-center gap-2.5">
+              <span>Explore 6 Live Industry Websites</span>
+              <i class="fa-solid fa-layer-group"></i>
+            </a>
+            <a href="#contact" class="px-7 py-3.5 rounded-full bg-charcoal hover:bg-graphite text-ivory border border-copper/40 text-sm font-semibold transition inline-flex items-center gap-2">
+              <i class="fa-solid fa-paper-plane text-copper-light"></i>
+              <span>Request a Quote</span>
+            </a>
+          </div>
+
+          <!-- Quick Trust Metrics -->
+          <div class="grid grid-cols-3 gap-4 pt-6 border-t border-copper/20 max-w-lg">
+            <div>
+              <p class="text-2xl sm:text-3xl font-extrabold text-copper-foil">45+</p>
+              <p class="text-xs text-ivory/60 mt-0.5">Websites Launched</p>
+            </div>
+            <div>
+              <p class="text-2xl sm:text-3xl font-extrabold text-copper-foil">6+</p>
+              <p class="text-xs text-ivory/60 mt-0.5">Industry Verticals</p>
+            </div>
+            <div>
+              <p class="text-2xl sm:text-3xl font-extrabold text-copper-foil">100%</p>
+              <p class="text-xs text-ivory/60 mt-0.5">Responsive & Fast</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Interactive 3D Metallic Business Card Replica -->
+        <div class="lg:col-span-5">
+          <div id="interactive-card" class="business-card-frame rounded-2xl p-6 sm:p-8 relative overflow-hidden select-none">
+            <!-- Embossed Wireframe Line Art inside Card -->
+            <div class="absolute -bottom-6 -left-6 opacity-15 pointer-events-none font-mono text-5xl text-copper">
+              &lt;/&gt;
+            </div>
+            <div class="absolute -top-6 right-8 w-24 h-24 border border-copper/25 rounded-xl rotate-12 pointer-events-none"></div>
+
+            <div class="grid sm:grid-cols-12 gap-6 items-center relative z-10">
+              <!-- Card Left: Brand Emblem -->
+              <div class="sm:col-span-5 flex flex-col items-center text-center sm:border-r sm:border-copper/25 sm:pr-4">
+                <svg class="w-20 h-20 mb-2" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M55 18L22 98H37L45 77H75L83 98H98L65 18H55ZM50 64L60 38L70 64H50Z" fill="url(#azyraCopperGrad)"/>
+                  <path d="M23 96C34 73 56 76 78 52C68 74 47 78 36 96H23Z" fill="#F4D3BF"/>
+                  <path d="M90 16L93.5 29.5L107 33L93.5 36.5L90 50L86.5 36.5L73 33L86.5 29.5L90 16Z" fill="url(#azyraCopperGrad)"/>
+                </svg>
+                <h2 class="text-base font-extrabold tracking-widest text-ivory">AZYRA STUDIO</h2>
+                <p class="text-[9px] tracking-[0.18em] text-ivory/75 uppercase mt-1 leading-tight">Web Development &<br/>Digital Solutions</p>
+              </div>
+
+              <!-- Card Right: Exact Contact Details -->
+              <div class="sm:col-span-7 space-y-3 text-left">
+                <div class="border-b border-copper/40 pb-2.5">
+                  <h3 class="text-2xl font-bold text-ivory tracking-tight">Ankita Jain</h3>
+                  <p class="text-sm font-medium text-copper-light">Lead Web Developer</p>
+                </div>
+
+                <ul class="space-y-2.5 text-xs sm:text-sm text-ivory/90">
+                  <li class="flex items-center gap-3">
+                    <span class="w-7 h-7 rounded-full bg-copper/20 border border-copper/40 text-copper-light flex items-center justify-center shrink-0">
+                      <i class="fa-solid fa-phone text-xs"></i>
+                    </span>
+                    <a href="tel:+917470375219" class="hover:text-copper-light transition font-medium">+91 7470375219</a>
+                  </li>
+                  <li class="flex items-center gap-3">
+                    <span class="w-7 h-7 rounded-full bg-copper/20 border border-copper/40 text-copper-light flex items-center justify-center shrink-0">
+                      <i class="fa-solid fa-envelope text-xs"></i>
+                    </span>
+                    <a href="mailto:azyrastudio@gmail.com" class="hover:text-copper-light transition truncate">azyrastudio@gmail.com</a>
+                  </li>
+                  <li class="flex items-start gap-3">
+                    <span class="w-7 h-7 rounded-full bg-copper/20 border border-copper/40 text-copper-light flex items-center justify-center shrink-0 mt-0.5">
+                      <i class="fa-solid fa-location-dot text-xs"></i>
+                    </span>
+                    <span>Indore, Madhya Pradesh,<br/>INDIA</span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+
+            <!-- Copy Contact / Save vCard Quick Actions -->
+            <div class="mt-6 pt-4 border-t border-copper/20 flex items-center justify-between gap-2">
+              <button onclick="copyText('+91 7470375219', 'Phone number copied to clipboard!')" class="text-xs px-3 py-1.5 rounded-lg bg-obsidian/80 hover:bg-copper/20 text-copper-light border border-copper/30 transition">
+                <i class="fa-regular fa-copy mr-1"></i> Copy Phone
+              </button>
+              <button onclick="copyText('azyrastudio@gmail.com', 'Email address copied to clipboard!')" class="text-xs px-3 py-1.5 rounded-lg bg-obsidian/80 hover:bg-copper/20 text-copper-light border border-copper/30 transition">
+                <i class="fa-regular fa-copy mr-1"></i> Copy Email
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         6 INDUSTRY PORTFOLIO SHOWCASE PAGES (Click any card to open full site)
+         ====================================================================== -->
+    <section id="portfolio" class="py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto border-t border-copper/15">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-[0.25em] text-copper-light">Interactive Multi-Page Showcase</span>
+          <h2 class="text-3xl sm:text-4xl font-extrabold mt-2">Explore Our <span class="text-copper-foil">6 Bespoke Websites</span></h2>
+        </div>
+        <p class="text-sm text-ivory/70 max-w-md">
+          Click any project below to launch a complete, interactive website tailored for that industry—complete with booking engines, shopping bags, course filters, and audio players.
+        </p>
+      </div>
+
+      <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-7">
+        <!-- Card 1: Salon -->
+        <article class="copper-border-card rounded-2xl overflow-hidden flex flex-col justify-between group">
+          <div>
+            <div class="h-48 relative overflow-hidden bg-gradient-to-br from-[#2B1F1B] via-[#1C1615] to-[#111112] p-6 flex flex-col justify-between">
+              <div class="flex items-center justify-between">
+                <span class="px-3 py-1 rounded-full text-[11px] font-semibold bg-copper/20 text-copper-light border border-copper/30">01 • Beauty & Wellness</span>
+                <i class="fa-solid fa-spa text-2xl text-copper-light/80 group-hover:scale-110 transition"></i>
+              </div>
+              <div>
+                <h3 class="font-serif text-2xl font-bold text-ivory">Aura & Velvet Salon</h3>
+                <p class="text-xs text-ivory/65 mt-1">Luxury Hair, Skin & Bridal Spa Experience</p>
+              </div>
+            </div>
+            <div class="p-6 space-y-3">
+              <p class="text-sm text-ivory/75 leading-relaxed">
+                Features an interactive service rate card, senior stylist profiles, treatment category tabs, and a real-time salon appointment scheduler.
+              </p>
+              <div class="flex flex-wrap gap-2 pt-1">
+                <span class="text-[11px] px-2.5 py-1 rounded-md bg-obsidian text-ivory/70 border border-white/10">Service Menu</span>
+                <span class="text-[11px] px-2.5 py-1 rounded-md bg-obsidian text-ivory/70 border border-white/10">Appointment Booking</span>
+              </div>
+            </div>
+          </div>
+          <div class="px-6 pb-6">
+            <button onclick="navigateTo('salon')" class="w-full py-3 rounded-xl btn-copper text-xs uppercase tracking-wider flex items-center justify-center gap-2">
+              <span>Launch Salon Website</span>
+              <i class="fa-solid fa-arrow-right"></i>
+            </button>
+          </div>
+        </article>
+
+        <!-- Card 2: Study / EdTech -->
+        <article class="copper-border-card rounded-2xl overflow-hidden flex flex-col justify-between group">
+          <div>
+            <div class="h-48 relative overflow-hidden bg-gradient-to-br from-[#19232E] via-[#141920] to-[#111112] p-6 flex flex-col justify-between">
+              <div class="flex items-center justify-between">
+                <span class="px-3 py-1 rounded-full text-[11px] font-semibold bg-copper/20 text-copper-light border border-copper/30">02 • Study & EdTech</span>
+                <i class="fa-solid fa-graduation-cap text-2xl text-copper-light/80 group-hover:scale-110 transition"></i>
+              </div>
+              <div>
+                <h3 class="font-sans text-2xl font-bold text-ivory">ScholarForge Academy</h3>
+                <p class="text-xs text-ivory/65 mt-1">Modern Learning Hub & Focus Study Portal</p>
+              </div>
+            </div>
+            <div class="p-6 space-y-3">
+              <p class="text-sm text-ivory/75 leading-relaxed">
+                Includes filterable course tracks (Web Dev, Data Science, UI/UX), an interactive Pomodoro study timer widget, and instant batch enrollment.
+              </p>
+              <div class="flex flex-wrap gap-2 pt-1">
+                <span class="text-[11px] px-2.5 py-1 rounded-md bg-obsidian text-ivory/70 border border-white/10">Course Filter</span>
+                <span class="text-[11px] px-2.5 py-1 rounded-md bg-obsidian text-ivory/70 border border-white/10">Pomodoro Timer</span>
+              </div>
+            </div>
+          </div>
+          <div class="px-6 pb-6">
+            <button onclick="navigateTo('study')" class="w-full py-3 rounded-xl btn-copper text-xs uppercase tracking-wider flex items-center justify-center gap-2">
+              <span>Launch Study Website</span>
+              <i class="fa-solid fa-arrow-right"></i>
+            </button>
+          </div>
+        </article>
+
+        <!-- Card 3: Boutique -->
+        <article class="copper-border-card rounded-2xl overflow-hidden flex flex-col justify-between group">
+          <div>
+            <div class="h-48 relative overflow-hidden bg-gradient-to-br from-[#2B1D24] via-[#1B1418] to-[#111112] p-6 flex flex-col justify-between">
+              <div class="flex items-center justify-between">
+                <span class="px-3 py-1 rounded-full text-[11px] font-semibold bg-copper/20 text-copper-light border border-copper/30">03 • Fashion & Couture</span>
+                <i class="fa-solid fa-gem text-2xl text-copper-light/80 group-hover:scale-110 transition"></i>
+              </div>
+              <div>
+                <h3 class="font-serif text-2xl font-bold text-ivory">Zari & Loom Couture</h3>
+                <p class="text-xs text-ivory/65 mt-1">Handcrafted Ethnic & Contemporary Atelier</p>
+              </div>
+            </div>
+            <div class="p-6 space-y-3">
+              <p class="text-sm text-ivory/75 leading-relaxed">
+                Editorial lookbook grid with size selection, live shopping bag drawer with dynamic INR subtotal calculation, and bespoke tailoring requests.
+              </p>
+              <div class="flex flex-wrap gap-2 pt-1">
+                <span class="text-[11px] px-2.5 py-1 rounded-md bg-obsidian text-ivory/70 border border-white/10">Lookbook Grid</span>
+                <span class="text-[11px] px-2.5 py-1 rounded-md bg-obsidian text-ivory/70 border border-white/10">Live Cart Bag</span>
+              </div>
+            </div>
+          </div>
+          <div class="px-6 pb-6">
+            <button onclick="navigateTo('boutique')" class="w-full py-3 rounded-xl btn-copper text-xs uppercase tracking-wider flex items-center justify-center gap-2">
+              <span>Launch Boutique Website</span>
+              <i class="fa-solid fa-arrow-right"></i>
+            </button>
+          </div>
+        </article>
+
+        <!-- Card 4: Music -->
+        <article class="copper-border-card rounded-2xl overflow-hidden flex flex-col justify-between group">
+          <div>
+            <div class="h-48 relative overflow-hidden bg-gradient-to-br from-[#231B2E] via-[#17131E] to-[#111112] p-6 flex flex-col justify-between">
+              <div class="flex items-center justify-between">
+                <span class="px-3 py-1 rounded-full text-[11px] font-semibold bg-copper/20 text-copper-light border border-copper/30">04 • Music & Audio</span>
+                <i class="fa-solid fa-headphones text-2xl text-copper-light/80 group-hover:scale-110 transition"></i>
+              </div>
+              <div>
+                <h3 class="font-sans text-2xl font-bold text-ivory">Raga & Bass Records</h3>
+                <p class="text-xs text-ivory/65 mt-1">Independent Label, Mastering & Beat Studio</p>
+              </div>
+            </div>
+            <div class="p-6 space-y-3">
+              <p class="text-sm text-ivory/75 leading-relaxed">
+                Features an interactive Web Audio synthesizer track player (play real ambient beats right in your browser!), discography, and studio session booking.
+              </p>
+              <div class="flex flex-wrap gap-2 pt-1">
+                <span class="text-[11px] px-2.5 py-1 rounded-md bg-obsidian text-ivory/70 border border-white/10">Live Synth Player</span>
+                <span class="text-[11px] px-2.5 py-1 rounded-md bg-obsidian text-ivory/70 border border-white/10">Studio Booking</span>
+              </div>
+            </div>
+          </div>
+          <div class="px-6 pb-6">
+            <button onclick="navigateTo('music')" class="w-full py-3 rounded-xl btn-copper text-xs uppercase tracking-wider flex items-center justify-center gap-2">
+              <span>Launch Music Website</span>
+              <i class="fa-solid fa-arrow-right"></i>
+            </button>
+          </div>
+        </article>
+
+        <!-- Card 5: Cafe -->
+        <article class="copper-border-card rounded-2xl overflow-hidden flex flex-col justify-between group">
+          <div>
+            <div class="h-48 relative overflow-hidden bg-gradient-to-br from-[#2C2017] via-[#1C1612] to-[#111112] p-6 flex flex-col justify-between">
+              <div class="flex items-center justify-between">
+                <span class="px-3 py-1 rounded-full text-[11px] font-semibold bg-copper/20 text-copper-light border border-copper/30">05 • Specialty Cafe</span>
+                <i class="fa-solid fa-mug-hot text-2xl text-copper-light/80 group-hover:scale-110 transition"></i>
+              </div>
+              <div>
+                <h3 class="font-serif text-2xl font-bold text-ivory">Copper Bean Roastery</h3>
+                <p class="text-xs text-ivory/65 mt-1">Single-Origin Pour-Overs & Artisanal Bakery</p>
+              </div>
+            </div>
+            <div class="p-6 space-y-3">
+              <p class="text-sm text-ivory/75 leading-relaxed">
+                Interactive menu filtering across Espresso, Manual Pour-Overs, and Pastries, tasting notes breakdown, and instant cafe table reservation.
+              </p>
+              <div class="flex flex-wrap gap-2 pt-1">
+                <span class="text-[11px] px-2.5 py-1 rounded-md bg-obsidian text-ivory/70 border border-white/10">Interactive Menu</span>
+                <span class="text-[11px] px-2.5 py-1 rounded-md bg-obsidian text-ivory/70 border border-white/10">Table Reservation</span>
+              </div>
+            </div>
+          </div>
+          <div class="px-6 pb-6">
+            <button onclick="navigateTo('cafe')" class="w-full py-3 rounded-xl btn-copper text-xs uppercase tracking-wider flex items-center justify-center gap-2">
+              <span>Launch Cafe Website</span>
+              <i class="fa-solid fa-arrow-right"></i>
+            </button>
+          </div>
+        </article>
+
+        <!-- Card 6: Motel -->
+        <article class="copper-border-card rounded-2xl overflow-hidden flex flex-col justify-between group">
+          <div>
+            <div class="h-48 relative overflow-hidden bg-gradient-to-br from-[#262119] via-[#191713] to-[#111112] p-6 flex flex-col justify-between">
+              <div class="flex items-center justify-between">
+                <span class="px-3 py-1 rounded-full text-[11px] font-semibold bg-copper/20 text-copper-light border border-copper/30">06 • Hospitality & Stay</span>
+                <i class="fa-solid fa-bed text-2xl text-copper-light/80 group-hover:scale-110 transition"></i>
+              </div>
+              <div>
+                <h3 class="font-serif text-2xl font-bold text-ivory">The Highway Hearth</h3>
+                <p class="text-xs text-ivory/65 mt-1">Boutique Motor Lodge & Traveler Suites</p>
+              </div>
+            </div>
+            <div class="p-6 space-y-3">
+              <p class="text-sm text-ivory/75 leading-relaxed">
+                Suite comparison cards, live night-stay tariff calculator, highway amenities guide, and instant room reservation confirmation.
+              </p>
+              <div class="flex flex-wrap gap-2 pt-1">
+                <span class="text-[11px] px-2.5 py-1 rounded-md bg-obsidian text-ivory/70 border border-white/10">Suite Showcase</span>
+                <span class="text-[11px] px-2.5 py-1 rounded-md bg-obsidian text-ivory/70 border border-white/10">Stay Calculator</span>
+              </div>
+            </div>
+          </div>
+          <div class="px-6 pb-6">
+            <button onclick="navigateTo('motel')" class="w-full py-3 rounded-xl btn-copper text-xs uppercase tracking-wider flex items-center justify-center gap-2">
+              <span>Launch Motel Website</span>
+              <i class="fa-solid fa-arrow-right"></i>
+            </button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SERVICES & TECHNICAL EXPERTISE
+         ====================================================================== -->
+    <section id="services" class="py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto border-t border-copper/15">
+      <div class="text-center max-w-2xl mx-auto mb-14">
+        <span class="text-xs font-bold uppercase tracking-[0.25em] text-copper-light">What We Build</span>
+        <h2 class="text-3xl sm:text-4xl font-extrabold mt-2">End-to-End <span class="text-copper-foil">Digital Solutions</span></h2>
+        <p class="text-sm text-ivory/70 mt-3">From concept wireframes to blazing-fast production deployment, Azyra Studio handles every layer of your digital presence.</p>
+      </div>
+
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div class="p-6 rounded-2xl bg-charcoal border border-copper/20 hover:border-copper/60 transition">
+          <div class="w-12 h-12 rounded-xl bg-copper/15 border border-copper/35 text-copper-light flex items-center justify-center text-xl mb-4">
+            <i class="fa-solid fa-code"></i>
+          </div>
+          <h3 class="text-lg font-bold text-ivory">Custom Web Development</h3>
+          <p class="text-xs text-ivory/70 mt-2 leading-relaxed">Clean, semantic HTML5, modern CSS3, JavaScript, and full-stack web apps built for speed, SEO, and scalability.</p>
+        </div>
+
+        <div class="p-6 rounded-2xl bg-charcoal border border-copper/20 hover:border-copper/60 transition">
+          <div class="w-12 h-12 rounded-xl bg-copper/15 border border-copper/35 text-copper-light flex items-center justify-center text-xl mb-4">
+            <i class="fa-solid fa-compass-drafting"></i>
+          </div>
+          <h3 class="text-lg font-bold text-ivory">Luxury UI/UX Design</h3>
+          <p class="text-xs text-ivory/70 mt-2 leading-relaxed">Bespoke brand identities, mobile-first layouts, and conversion-focused user journeys crafted to stand out.</p>
+        </div>
+
+        <div class="p-6 rounded-2xl bg-charcoal border border-copper/20 hover:border-copper/60 transition">
+          <div class="w-12 h-12 rounded-xl bg-copper/15 border border-copper/35 text-copper-light flex items-center justify-center text-xl mb-4">
+            <i class="fa-solid fa-bag-shopping"></i>
+          </div>
+          <h3 class="text-lg font-bold text-ivory">E-Commerce & Booking</h3>
+          <p class="text-xs text-ivory/70 mt-2 leading-relaxed">Seamless storefronts, appointment schedulers, table reservations, and payment-ready customer workflows.</p>
+        </div>
+
+        <div class="p-6 rounded-2xl bg-charcoal border border-copper/20 hover:border-copper/60 transition">
+          <div class="w-12 h-12 rounded-xl bg-copper/15 border border-copper/35 text-copper-light flex items-center justify-center text-xl mb-4">
+            <i class="fa-solid fa-gauge-high"></i>
+          </div>
+          <h3 class="text-lg font-bold text-ivory">Performance & SEO</h3>
+          <p class="text-xs text-ivory/70 mt-2 leading-relaxed">Core Web Vitals optimization, technical SEO architecture, and ongoing maintenance for maximum uptime.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         ABOUT ANKITA JAIN & AZYRA STUDIO
+         ====================================================================== -->
+    <section id="about" class="py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto border-t border-copper/15">
+      <div class="rounded-3xl bg-charcoal border border-copper/30 p-8 sm:p-12 grid lg:grid-cols-12 gap-10 items-center">
+        <div class="lg:col-span-7 space-y-5">
+          <span class="text-xs font-bold uppercase tracking-[0.25em] text-copper-light">About The Studio</span>
+          <h2 class="text-3xl sm:text-4xl font-extrabold">Led by <span class="text-copper-foil">Ankita Jain</span> in Indore, India</h2>
+          <p class="text-sm sm:text-base text-ivory/75 leading-relaxed">
+            At <strong>AZYRA STUDIO</strong>, we believe a website should feel like a physical flagship store—intentional, memorable, and effortless to navigate. Based in <strong>Indore, Madhya Pradesh</strong>, Ankita Jain partners with ambitious founders, salons, academies, boutiques, cafes, and hospitality brands across India and worldwide.
+          </p>
+          <div class="grid sm:grid-cols-2 gap-4 pt-2 text-xs">
+            <div class="p-4 rounded-xl bg-obsidian border border-copper/20">
+              <p class="font-bold text-copper-light uppercase tracking-wider mb-1">Core Stack</p>
+              <p class="text-ivory/80">HTML5, CSS3, Tailwind, JavaScript (ES6+), React, Node.js, REST APIs</p>
+            </div>
+            <div class="p-4 rounded-xl bg-obsidian border border-copper/20">
+              <p class="font-bold text-copper-light uppercase tracking-wider mb-1">Design Philosophy</p>
+              <p class="text-ivory/80">Mobile-first responsiveness, clean typography, tactile micro-interactions</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 space-y-4">
+          <div class="p-6 rounded-2xl bg-obsidian border border-copper/25">
+            <div class="flex items-center gap-1 text-copper-light text-xs mb-2">
+              <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+            </div>
+            <p class="text-sm italic text-ivory/85">“Ankita transformed our boutique's online presence. Our lookbook and WhatsApp/cart inquiries doubled within the first month of launch.”</p>
+            <p class="text-xs font-bold text-copper-light mt-3">— Meera Deshmukh, Founder at Zari & Loom</p>
+          </div>
+          <div class="p-6 rounded-2xl bg-obsidian border border-copper/25">
+            <div class="flex items-center gap-1 text-copper-light text-xs mb-2">
+              <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+            </div>
+            <p class="text-sm italic text-ivory/85">“Sharp eye for luxury aesthetics and rock-solid engineering. Azyra Studio delivered ahead of schedule with zero friction.”</p>
+            <p class="text-xs font-bold text-copper-light mt-3">— Rohan Kulkarni, Copper Bean Roastery</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         CONTACT SECTION (All Business Card Details)
+         ====================================================================== -->
+    <section id="contact" class="py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto border-t border-copper/15">
+      <div class="grid lg:grid-cols-12 gap-10">
+        <!-- Contact Info -->
+        <div class="lg:col-span-5 space-y-6">
+          <span class="text-xs font-bold uppercase tracking-[0.25em] text-copper-light">Get In Touch</span>
+          <h2 class="text-3xl sm:text-4xl font-extrabold">Let’s Build Your <span class="text-copper-foil">Next Website</span></h2>
+          <p class="text-sm text-ivory/75 leading-relaxed">
+            Ready to launch a bespoke website for your business? Reach out directly via phone, email, or the inquiry form.
+          </p>
+
+          <div class="space-y-4 pt-2">
+            <div class="p-4 rounded-2xl bg-charcoal border border-copper/25 flex items-center gap-4">
+              <div class="w-11 h-11 rounded-xl bg-copper/20 text-copper-light flex items-center justify-center shrink-0">
+                <i class="fa-solid fa-phone"></i>
+              </div>
+              <div>
+                <p class="text-xs text-ivory/60">Direct Phone / WhatsApp</p>
+                <a href="tel:+917470375219" class="text-base font-bold text-ivory hover:text-copper-light transition">+91 7470375219</a>
+              </div>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-charcoal border border-copper/25 flex items-center gap-4">
+              <div class="w-11 h-11 rounded-xl bg-copper/20 text-copper-light flex items-center justify-center shrink-0">
+                <i class="fa-solid fa-envelope"></i>
+              </div>
+              <div>
+                <p class="text-xs text-ivory/60">Official Email</p>
+                <a href="mailto:azyrastudio@gmail.com" class="text-base font-bold text-ivory hover:text-copper-light transition">azyrastudio@gmail.com</a>
+              </div>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-charcoal border border-copper/25 flex items-center gap-4">
+              <div class="w-11 h-11 rounded-xl bg-copper/20 text-copper-light flex items-center justify-center shrink-0">
+                <i class="fa-solid fa-location-dot"></i>
+              </div>
+              <div>
+                <p class="text-xs text-ivory/60">Studio Location</p>
+                <p class="text-base font-bold text-ivory">Indore, Madhya Pradesh, INDIA</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Project Inquiry Form -->
+        <div class="lg:col-span-7">
+          <form onsubmit="handleMainInquiry(event)" class="p-6 sm:p-8 rounded-3xl bg-charcoal border border-copper/30 space-y-5">
+            <h3 class="text-xl font-bold text-ivory">Send a Project Inquiry</h3>
+            <div class="grid sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-ivory/75 mb-1.5">Your Name *</label>
+                <input type="text" required placeholder="e.g. Aarav Sharma" class="w-full px-4 py-3 rounded-xl bg-obsidian border border-copper/30 text-sm text-ivory focus:outline-none focus:border-copper" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-ivory/75 mb-1.5">Email or Phone *</label>
+                <input type="text" required placeholder="e.g. +91 98765 43210" class="w-full px-4 py-3 rounded-xl bg-obsidian border border-copper/30 text-sm text-ivory focus:outline-none focus:border-copper" />
+              </div>
+            </div>
+
+            <div class="grid sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-ivory/75 mb-1.5">Industry / Website Type</label>
+                <select class="w-full px-4 py-3 rounded-xl bg-obsidian border border-copper/30 text-sm text-ivory focus:outline-none focus:border-copper">
+                  <option>Salon / Spa / Wellness</option>
+                  <option>Academy / Study / EdTech</option>
+                  <option>Boutique / Fashion E-Commerce</option>
+                  <option>Music / Artist / Studio</option>
+                  <option>Cafe / Restaurant / Bakery</option>
+                  <option>Motel / Hotel / Hospitality</option>
+                  <option>Corporate / Custom Web App</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-ivory/75 mb-1.5">Estimated Timeline</label>
+                <select class="w-full px-4 py-3 rounded-xl bg-obsidian border border-copper/30 text-sm text-ivory focus:outline-none focus:border-copper">
+                  <option>1 – 2 Weeks</option>
+                  <option>2 – 4 Weeks</option>
+                  <option>1 – 2 Months</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-ivory/75 mb-1.5">Project Details *</label>
+              <textarea rows="4" required placeholder="Tell Ankita about your brand, required pages, and features..." class="w-full px-4 py-3 rounded-xl bg-obsidian border border-copper/30 text-sm text-ivory focus:outline-none focus:border-copper"></textarea>
+            </div>
+
+            <button type="submit" class="w-full py-3.5 rounded-xl btn-copper text-sm uppercase tracking-wider">
+              Send Inquiry to Azyra Studio
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="border-t border-copper/20 bg-obsidian py-10 px-4 sm:px-6 lg:px-8">
+      <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-ivory/65">
+        <div class="flex items-center gap-2.5">
+          <span class="font-extrabold text-ivory tracking-wider">AZYRA STUDIO</span>
+          <span>•</span>
+          <span>Ankita Jain (Lead Web Developer)</span>
+        </div>
+        <div>
+          Indore, Madhya Pradesh, INDIA • +91 7470375219 • azyrastudio@gmail.com
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <!-- ========================================================================
+       PAGE 1: LUXURY SALON & SPA ("AURA & VELVET SALON")
+       ======================================================================== -->
+  <section id="page-salon" class="page-view min-h-screen bg-[#151110] text-ivory">
+    <!-- Salon Hero -->
+    <div class="bg-gradient-to-b from-[#261B17] to-[#151110] border-b border-copper/25 py-16 px-4 sm:px-6 lg:px-8">
+      <div class="max-w-6xl mx-auto grid lg:grid-cols-12 gap-10 items-center">
+        <div class="lg:col-span-7 space-y-5">
+          <span class="inline-block px-3.5 py-1 rounded-full bg-copper/20 text-copper-light text-xs font-semibold tracking-wider uppercase">Indore's Premier Luxury Atelier</span>
+          <h1 class="font-serif text-4xl sm:text-5xl lg:text-6xl font-bold leading-tight">
+            Where Radiance Meets <span class="text-copper-foil italic">Velvet Serenity.</span>
+          </h1>
+          <p class="text-sm sm:text-base text-ivory/75 max-w-xl leading-relaxed">
+            Experience bespoke botanical hair rituals, Korean glass-skin facials, and bridal couture styling at <strong>Aura & Velvet Salon</strong>.
+          </p>
+          <div class="flex flex-wrap gap-3 pt-2">
+            <a href="#salon-booking" class="px-6 py-3 rounded-full btn-copper text-xs uppercase tracking-wider">Book Appointment</a>
+            <a href="#salon-menu" class="px-6 py-3 rounded-full bg-charcoal border border-copper/35 text-xs font-semibold hover:border-copper transition">Explore Rate Card</a>
+          </div>
+        </div>
+        <div class="lg:col-span-5">
+          <div class="rounded-3xl bg-charcoal border border-copper/35 p-6 space-y-4 shadow-2xl">
+            <div class="flex items-center justify-between border-b border-copper/20 pb-3">
+              <span class="font-serif text-lg font-bold text-copper-light">Signature Rituals</span>
+              <span class="text-xs text-ivory/60">Open 10 AM – 9 PM</span>
+            </div>
+            <div class="space-y-3 text-sm">
+              <div class="flex justify-between">
+                <span>24K Rose-Gold Radiance Facial</span>
+                <span class="font-bold text-copper-light">₹3,499</span>
+              </div>
+              <div class="flex justify-between">
+                <span>Moroccan Argan Keratin Spa</span>
+                <span class="font-bold text-copper-light">₹2,799</span>
+              </div>
+              <div class="flex justify-between">
+                <span>Bridal Velvet AirbrushHD Makeup</span>
+                <span class="font-bold text-copper-light">₹14,999</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Salon Service Menu & Booking -->
+    <div id="salon-menu" class="max-w-6xl mx-auto py-16 px-4 sm:px-6 lg:px-8 space-y-16">
+      <div>
+        <h2 class="font-serif text-3xl font-bold text-center mb-8">Curated Salon <span class="text-copper-foil">Service Menu</span></h2>
+        <div class="grid md:grid-cols-3 gap-6">
+          <div class="p-6 rounded-2xl bg-charcoal border border-copper/25 space-y-4">
+            <div class="w-10 h-10 rounded-xl bg-copper/20 text-copper-light flex items-center justify-center"><i class="fa-solid fa-scissors"></i></div>
+            <h3 class="font-serif text-xl font-bold">Hair Couture</h3>
+            <ul class="space-y-2.5 text-xs text-ivory/80">
+              <li class="flex justify-between"><span>Creative Director Cut & Blowout</span><span class="text-copper-light font-bold">₹1,200</span></li>
+              <li class="flex justify-between"><span>Balayage & Copper Glossing</span><span class="text-copper-light font-bold">₹5,500</span></li>
+              <li class="flex justify-between"><span>Olaplex Bond Repair Ritual</span><span class="text-copper-light font-bold">₹3,200</span></li>
+            </ul>
+          </div>
+
+          <div class="p-6 rounded-2xl bg-charcoal border border-copper/25 space-y-4">
+            <div class="w-10 h-10 rounded-xl bg-copper/20 text-copper-light flex items-center justify-center"><i class="fa-solid fa-spa"></i></div>
+            <h3 class="font-serif text-xl font-bold">Skin & Spa</h3>
+            <ul class="space-y-2.5 text-xs text-ivory/80">
+              <li class="flex justify-between"><span>Hydra-Dermabrasion Glow</span><span class="text-copper-light font-bold">₹4,200</span></li>
+              <li class="flex justify-between"><span>Aromatherapy Hot Stone Massage</span><span class="text-copper-light font-bold">₹2,900</span></li>
+              <li class="flex justify-between"><span>Organic Rose De-Tan Polish</span><span class="text-copper-light font-bold">₹1,800</span></li>
+            </ul>
+          </div>
+
+          <div class="p-6 rounded-2xl bg-charcoal border border-copper/25 space-y-4">
+            <div class="w-10 h-10 rounded-xl bg-copper/20 text-copper-light flex items-center justify-center"><i class="fa-solid fa-hand-sparkles"></i></div>
+            <h3 class="font-serif text-xl font-bold">Nails & Bridal</h3>
+            <ul class="space-y-2.5 text-xs text-ivory/80">
+              <li class="flex justify-between"><span>Gel Extensions & Chrome Art</span><span class="text-copper-light font-bold">₹2,100</span></li>
+              <li class="flex justify-between"><span>Luxury Rose-Petal Pedicure</span><span class="text-copper-light font-bold">₹1,500</span></li>
+              <li class="flex justify-between"><span>Engagement Glam Package</span><span class="text-copper-light font-bold">₹8,500</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Appointment Form -->
+      <div id="salon-booking" class="max-w-2xl mx-auto p-8 rounded-3xl bg-charcoal border border-copper/35">
+        <h3 class="font-serif text-2xl font-bold mb-2">Reserve Your Salon Chair</h3>
+        <p class="text-xs text-ivory/70 mb-6">Instant confirmation with our senior stylists.</p>
+        <form onsubmit="handleDemoSubmit(event, 'Salon appointment confirmed! We look forward to pampering you at Aura & Velvet.')" class="space-y-4">
+          <div class="grid sm:grid-cols-2 gap-4">
+            <input type="text" required placeholder="Full Name" class="px-4 py-3 rounded-xl bg-obsidian border border-copper/30 text-sm text-ivory focus:outline-none focus:border-copper" />
+            <input type="tel" required placeholder="Phone Number" class="px-4 py-3 rounded-xl bg-obsidian border border-copper/30 text-sm text-ivory focus:outline-none focus:border-copper" />
+          </div>
+          <div class="grid sm:grid-cols-2 gap-4">
+            <select class="px-4 py-3 rounded-xl bg-obsidian border border-copper/30 text-sm text-ivory focus:outline-none focus:border-copper">
+              <option>24K Rose-Gold Facial (₹3,499)</option>
+              <option>Hair Cut & Balayage (₹5,500)</option>
+              <option>Moroccan Keratin Spa (₹2,799)</option>
+              <option>Bridal Makeup Trial (₹4,500)</option>
+            </select>
+            <input type="date" required class="px-4 py-3 rounded-xl bg-obsidian border border-copper/30 text-sm text-ivory focus:outline-none focus:border-copper" />
+          </div>
+          <button type="submit" class="w-full py-3.5 rounded-xl btn-copper text-xs uppercase tracking-wider">Confirm Salon Booking</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       PAGE 2: EDTECH / STUDY PLATFORM ("SCHOLARFORGE ACADEMY")
+       ======================================================================== -->
+  <section id="page-study" class="page-view min-h-screen bg-[#10141A] text-ivory">
+    <div class="bg-gradient-to-b from-[#182230] to-[#10141A] border-b border-copper/25 py-16 px-4 sm:px-6 lg:px-8">
+      <div class="max-w-6xl mx-auto grid lg:grid-cols-12 gap-10 items-center">
+        <div class="lg:col-span-7 space-y-5">
+          <span class="inline-block px-3.5 py-1 rounded-full bg-copper/20 text-copper-light text-xs font-semibold uppercase tracking-wider">Cohort-Based Learning & Study Hub</span>
+          <h1 class="text-4xl sm:text-5xl font-extrabold leading-tight">
+            Master Industry Skills With <span class="text-copper-foil">Structured Focus.</span>
+          </h1>
+          <p class="text-sm sm:text-base text-ivory/75 max-w-xl leading-relaxed">
+            Interactive live bootcamps, curated study notes, and built-in productivity tools designed for modern students and developers.
+          </p>
+        </div>
+
+        <!-- Interactive Pomodoro Study Timer Widget -->
+        <div class="lg:col-span-5">
+          <div class="p-6 rounded-3xl bg-charcoal border border-copper/35 text-center space-y-4 shadow-2xl">
+            <span class="text-xs uppercase tracking-widest text-copper-light font-bold">Live Study Focus Timer</span>
+            <div id="pomodoro-display" class="font-mono text-5xl font-bold text-ivory tracking-wider py-2">25:00</div>
+            <div class="flex justify-center gap-3">
+              <button onclick="startStudyTimer()" class="px-5 py-2 rounded-xl btn-copper text-xs uppercase">Start Focus</button>
+              <button onclick="resetStudyTimer()" class="px-5 py-2 rounded-xl bg-obsidian border border-copper/35 text-xs font-semibold hover:border-copper">Reset</button>
+            </div>
+            <p id="pomodoro-status" class="text-[11px] text-ivory/60">Ready for a 25-minute deep work session.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Course Catalog with Category Filter -->
+    <div class="max-w-6xl mx-auto py-16 px-4 sm:px-6 lg:px-8 space-y-8">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <h2 class="text-2xl sm:text-3xl font-extrabold">Explore <span class="text-copper-foil">Study Tracks</span></h2>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="filterCourses('all')" class="course-filter-btn px-4 py-1.5 rounded-full bg-copper text-obsidian text-xs font-bold">All Tracks</button>
+          <button onclick="filterCourses('dev')" class="course-filter-btn px-4 py-1.5 rounded-full bg-charcoal text-ivory/80 border border-copper/30 text-xs font-semibold">Web Dev</button>
+          <button onclick="filterCourses('design')" class="course-filter-btn px-4 py-1.5 rounded-full bg-charcoal text-ivory/80 border border-copper/30 text-xs font-semibold">UI/UX Design</button>
+          <button onclick="filterCourses('data')" class="course-filter-btn px-4 py-1.5 rounded-full bg-charcoal text-ivory/80 border border-copper/30 text-xs font-semibold">Data & AI</button>
+        </div>
+      </div>
+
+      <div id="course-grid" class="grid md:grid-cols-3 gap-6">
+        <div class="course-card p-6 rounded-2xl bg-charcoal border border-copper/25 flex flex-col justify-between" data-category="dev">
+          <div>
+            <span class="text-[11px] font-mono text-copper-light">12 WEEKS • LIVE + NOTES</span>
+            <h3 class="text-xl font-bold mt-2">Full-Stack Web Engineering</h3>
+            <p class="text-xs text-ivory/70 mt-2 leading-relaxed">Master HTML, CSS, Modern JavaScript, React, and Node.js by building 6 production projects.</p>
+          </div>
+          <div class="mt-6 pt-4 border-t border-copper/20 flex items-center justify-between">
+            <span class="font-bold text-copper-light">₹6,999</span>
+            <button onclick="showToast('Enrolled in Full-Stack Web Engineering syllabus preview!')" class="px-4 py-2 rounded-lg btn-copper text-xs">Enroll Now</button>
+          </div>
+        </div>
+
+        <div class="course-card p-6 rounded-2xl bg-charcoal border border-copper/25 flex flex-col justify-between" data-category="design">
+          <div>
+            <span class="text-[11px] font-mono text-copper-light">8 WEEKS • PORTFOLIO TRACK</span>
+            <h3 class="text-xl font-bold mt-2">Luxury UI/UX & Figma Systems</h3>
+            <p class="text-xs text-ivory/70 mt-2 leading-relaxed">Learn typography hierarchy, color psychology, wireframing, and interactive prototyping.</p>
+          </div>
+          <div class="mt-6 pt-4 border-t border-copper/20 flex items-center justify-between">
+            <span class="font-bold text-copper-light">₹4,999</span>
+            <button onclick="showToast('Enrolled in Luxury UI/UX Design track!')" class="px-4 py-2 rounded-lg btn-copper text-xs">Enroll Now</button>
+          </div>
+        </div>
+
+        <div class="course-card p-6 rounded-2xl bg-charcoal border border-copper/25 flex flex-col justify-between" data-category="data">
+          <div>
+            <span class="text-[11px] font-mono text-copper-light">10 WEEKS • MENTORED</span>
+            <h3 class="text-xl font-bold mt-2">Applied Python & AI Foundations</h3>
+            <p class="text-xs text-ivory/70 mt-2 leading-relaxed">Data structures, pandas analytics, and building practical AI-powered web workflows.</p>
+          </div>
+          <div class="mt-6 pt-4 border-t border-copper/20 flex items-center justify-between">
+            <span class="font-bold text-copper-light">₹5,999</span>
+            <button onclick="showToast('Enrolled in Applied Python & AI track!')" class="px-4 py-2 rounded-lg btn-copper text-xs">Enroll Now</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       PAGE 3: DESIGNER FASHION BOUTIQUE ("ZARI & LOOM COUTURE")
+       ======================================================================== -->
+  <section id="page-boutique" class="page-view min-h-screen bg-[#161114] text-ivory">
+    <div class="bg-gradient-to-b from-[#291B22] to-[#161114] border-b border-copper/25 py-16 px-4 sm:px-6 lg:px-8">
+      <div class="max-w-6xl mx-auto flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+        <div class="space-y-3">
+          <span class="text-xs uppercase tracking-[0.25em] text-copper-light font-semibold">Handwoven Heritage • Festive Edit</span>
+          <h1 class="font-serif text-4xl sm:text-5xl font-bold">Zari & Loom <span class="text-copper-foil italic">Couture</span></h1>
+          <p class="text-sm text-ivory/75 max-w-xl">Heirloom Chanderi silks, hand-embroidered festive lehengas, and contemporary drapes crafted by master artisans.</p>
+        </div>
+        <div class="p-4 rounded-2xl bg-charcoal border border-copper/35 flex items-center gap-4">
+          <div>
+            <p class="text-xs text-ivory/60">Shopping Bag</p>
+            <p class="text-lg font-bold text-copper-light"><span id="boutique-count">0</span> Items • ₹<span id="boutique-total">0</span></p>
+          </div>
+          <button onclick="checkoutBoutique()" class="px-4 py-2.5 rounded-xl btn-copper text-xs uppercase">Checkout</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="max-w-6xl mx-auto py-16 px-4 sm:px-6 lg:px-8">
+      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-7">
+        <!-- Product 1 -->
+        <div class="rounded-2xl bg-charcoal border border-copper/25 overflow-hidden flex flex-col justify-between">
+          <div class="h-52 bg-gradient-to-br from-[#3B2329] to-[#1A1316] p-6 flex flex-col justify-between">
+            <span class="self-start px-2.5 py-1 rounded-full bg-obsidian/70 text-[11px] text-copper-light">Bestseller</span>
+            <i class="fa-solid fa-shirt text-4xl text-copper-light/75 self-center"></i>
+            <span class="text-[11px] text-ivory/60">Pure Maheshwari Silk</span>
+          </div>
+          <div class="p-6 space-y-3">
+            <div class="flex justify-between items-start">
+              <h3 class="font-serif text-xl font-bold">Rose-Copper Tissue Saree</h3>
+              <span class="font-bold text-copper-light">₹12,500</span>
+            </div>
+            <p class="text-xs text-ivory/70">Handloom metallic tissue weave with scalloped zari border and unstitched blouse piece.</p>
+            <button onclick="addToBoutiqueBag('Rose-Copper Tissue Saree', 12500)" class="w-full py-2.5 rounded-xl btn-copper text-xs uppercase tracking-wider mt-2">
+              + Add to Bag
+            </button>
+          </div>
+        </div>
+
+        <!-- Product 2 -->
+        <div class="rounded-2xl bg-charcoal border border-copper/25 overflow-hidden flex flex-col justify-between">
+          <div class="h-52 bg-gradient-to-br from-[#2B2233] to-[#16131A] p-6 flex flex-col justify-between">
+            <span class="self-start px-2.5 py-1 rounded-full bg-obsidian/70 text-[11px] text-copper-light">Limited Edition</span>
+            <i class="fa-solid fa-crown text-4xl text-copper-light/75 self-center"></i>
+            <span class="text-[11px] text-ivory/60">Velvet & Zardozi</span>
+          </div>
+          <div class="p-6 space-y-3">
+            <div class="flex justify-between items-start">
+              <h3 class="font-serif text-xl font-bold">Midnight Zardozi Anarkali</h3>
+              <span class="font-bold text-copper-light">₹18,900</span>
+            </div>
+            <p class="text-xs text-ivory/70">24-kali raw silk Anarkali featuring intricate copper-thread hand embroidery and organza dupatta.</p>
+            <button onclick="addToBoutiqueBag('Midnight Zardozi Anarkali', 18900)" class="w-full py-2.5 rounded-xl btn-copper text-xs uppercase tracking-wider mt-2">
+              + Add to Bag
+            </button>
+          </div>
+        </div>
+
+        <!-- Product 3 -->
+        <div class="rounded-2xl bg-charcoal border border-copper/25 overflow-hidden flex flex-col justify-between">
+          <div class="h-52 bg-gradient-to-br from-[#33271D] to-[#1A1612] p-6 flex flex-col justify-between">
+            <span class="self-start px-2.5 py-1 rounded-full bg-obsidian/70 text-[11px] text-copper-light">New Arrival</span>
+            <i class="fa-solid fa-gem text-4xl text-copper-light/75 self-center"></i>
+            <span class="text-[11px] text-ivory/60">Chanderi Mulmul</span>
+          </div>
+          <div class="p-6 space-y-3">
+            <div class="flex justify-between items-start">
+              <h3 class="font-serif text-xl font-bold">Ivory & Gold Co-ord Set</h3>
+              <span class="font-bold text-copper-light">₹6,400</span>
+            </div>
+            <p class="text-xs text-ivory/70">Breathable festive tunic paired with tailored palazzo trousers and antique brass buttons.</p>
+            <button onclick="addToBoutiqueBag('Ivory & Gold Co-ord Set', 6400)" class="w-full py-2.5 rounded-xl btn-copper text-xs uppercase tracking-wider mt-2">
+              + Add to Bag
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       PAGE 4: MUSIC STUDIO & LABEL ("RAGA & BASS RECORDS")
+       ======================================================================== -->
+  <section id="page-music" class="page-view min-h-screen bg-[#110F17] text-ivory">
+    <div class="bg-gradient-to-b from-[#211933] to-[#110F17] border-b border-copper/25 py-16 px-4 sm:px-6 lg:px-8">
+      <div class="max-w-6xl mx-auto grid lg:grid-cols-12 gap-10 items-center">
+        <div class="lg:col-span-7 space-y-5">
+          <span class="inline-block px-3.5 py-1 rounded-full bg-copper/20 text-copper-light text-xs font-semibold uppercase tracking-wider">Dolby Atmos Mastering & Indie Label</span>
+          <h1 class="text-4xl sm:text-5xl font-extrabold leading-tight">
+            Where Classical Soul Meets <span class="text-copper-foil">Analog Bass.</span>
+          </h1>
+          <p class="text-sm sm:text-base text-ivory/75 max-w-xl">
+            Stream our latest instrumental stems synthesized live in the browser, or book acoustic & vocal tracking hours at <strong>Raga & Bass Records</strong>.
+          </p>
+        </div>
+
+        <!-- Interactive Web Audio API Synth Player -->
+        <div class="lg:col-span-5">
+          <div class="p-6 rounded-3xl bg-charcoal border border-copper/35 space-y-4 shadow-2xl">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-mono text-copper-light uppercase">Live Synth Preview Deck</span>
+              <span id="audio-indicator" class="w-2.5 h-2.5 rounded-full bg-ivory/30"></span>
+            </div>
+            <p id="now-playing-title" class="text-lg font-bold text-ivory">Select a Track Below to Play</p>
+            <div class="space-y-2.5">
+              <button onclick="playSynthTrack('Midnight Sitar & Sub', [220, 277.18, 329.63, 440])" class="w-full p-3 rounded-xl bg-obsidian hover:bg-copper/15 border border-copper/25 flex items-center justify-between text-left transition">
+                <span class="text-xs font-semibold"><i class="fa-solid fa-play text-copper-light mr-2"></i>01. Midnight Sitar & Sub</span>
+                <span class="font-mono text-[11px] text-ivory/60">110 BPM</span>
+              </button>
+              <button onclick="playSynthTrack('Indore Rain Lo-Fi', [196, 246.94, 293.66, 392])" class="w-full p-3 rounded-xl bg-obsidian hover:bg-copper/15 border border-copper/25 flex items-center justify-between text-left transition">
+                <span class="text-xs font-semibold"><i class="fa-solid fa-play text-copper-light mr-2"></i>02. Indore Rain Lo-Fi</span>
+                <span class="font-mono text-[11px] text-ivory/60">85 BPM</span>
+              </button>
+              <button onclick="playSynthTrack('Copper Horizon Ambient', [261.63, 329.63, 392.00, 493.88])" class="w-full p-3 rounded-xl bg-obsidian hover:bg-copper/15 border border-copper/25 flex items-center justify-between text-left transition">
+                <span class="text-xs font-semibold"><i class="fa-solid fa-play text-copper-light mr-2"></i>03. Copper Horizon Ambient</span>
+                <span class="font-mono text-[11px] text-ivory/60">96 BPM</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="max-w-4xl mx-auto py-16 px-4 sm:px-6 lg:px-8">
+      <div class="p-8 rounded-3xl bg-charcoal border border-copper/30 space-y-5">
+        <h2 class="text-2xl font-bold">Book Studio Recording Time</h2>
+        <form onsubmit="handleDemoSubmit(event, 'Studio session request received! Our sound engineer will confirm your slot.')" class="grid sm:grid-cols-3 gap-4">
+          <input type="text" required placeholder="Artist / Band Name" class="px-4 py-3 rounded-xl bg-obsidian border border-copper/30 text-sm text-ivory" />
+          <select class="px-4 py-3 rounded-xl bg-obsidian border border-copper/30 text-sm text-ivory">
+            <option>Vocal Recording (₹1,500/hr)</option>
+            <option>Full Mixing & Mastering (₹4,500)</option>
+            <option>Custom Beat Production (₹6,000)</option>
+          </select>
+          <button type="submit" class="py-3 rounded-xl btn-copper text-xs uppercase tracking-wider">Reserve Studio</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       PAGE 5: ARTISAN SPECIALTY CAFE ("COPPER BEAN ROASTERY")
+       ======================================================================== -->
+  <section id="page-cafe" class="page-view min-h-screen bg-[#151210] text-ivory">
+    <div class="bg-gradient-to-b from-[#2A1F16] to-[#151210] border-b border-copper/25 py-16 px-4 sm:px-6 lg:px-8">
+      <div class="max-w-6xl mx-auto text-center space-y-4">
+        <span class="text-xs uppercase tracking-[0.25em] text-copper-light font-semibold">Small-Batch Chikmagalur Arabica</span>
+        <h1 class="font-serif text-4xl sm:text-5xl font-bold">Copper Bean <span class="text-copper-foil italic">Roastery & Bakehouse</span></h1>
+        <p class="text-sm text-ivory/75 max-w-2xl mx-auto">Precision V60 pour-overs, velvety cortados, and French butter viennoiserie served in a warm industrial lounge.</p>
+      </div>
+    </div>
+
+    <div class="max-w-6xl mx-auto py-16 px-4 sm:px-6 lg:px-8 space-y-14">
+      <!-- Cafe Interactive Menu -->
+      <div>
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-8">
+          <h2 class="font-serif text-3xl font-bold">Craft Menu</h2>
+          <div class="flex gap-2">
+            <button onclick="filterCafe('all')" class="px-4 py-1.5 rounded-full bg-copper text-obsidian text-xs font-bold">All</button>
+            <button onclick="filterCafe('coffee')" class="px-4 py-1.5 rounded-full bg-charcoal border border-copper/30 text-xs">Specialty Coffee</button>
+            <button onclick="filterCafe('bakery')" class="px-4 py-1.5 rounded-full bg-charcoal border border-copper/30 text-xs">Artisan Bakery</button>
+          </div>
+        </div>
+
+        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div class="cafe-item p-5 rounded-2xl bg-charcoal border border-copper/25" data-type="coffee">
+            <div class="flex justify-between font-bold text-base">
+              <span>Copper Signature Cortado</span>
+              <span class="text-copper-light">₹240</span>
+            </div>
+            <p class="text-xs text-ivory/65 mt-2">Double ristretto balanced with silky micro-foamed milk and dark cacao dust.</p>
+          </div>
+
+          <div class="cafe-item p-5 rounded-2xl bg-charcoal border border-copper/25" data-type="coffee">
+            <div class="flex justify-between font-bold text-base">
+              <span>Ratnagiri Estate V60 Pour-Over</span>
+              <span class="text-copper-light">₹310</span>
+            </div>
+            <p class="text-xs text-ivory/65 mt-2">72-hour anaerobic natural process with notes of roasted hazelnut, plum, and caramel.</p>
+          </div>
+
+          <div class="cafe-item p-5 rounded-2xl bg-charcoal border border-copper/25" data-type="bakery">
+            <div class="flex justify-between font-bold text-base">
+              <span>Almond Frangipane Croissant</span>
+              <span class="text-copper-light">₹290</span>
+            </div>
+            <p class="text-xs text-ivory/65 mt-2">Twice-baked 27-layer sourdough croissant filled with toasted almond cream.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cafe Table Booking -->
+      <div class="max-w-xl mx-auto p-7 rounded-3xl bg-charcoal border border-copper/35">
+        <h3 class="font-serif text-2xl font-bold mb-4">Reserve a Lounge Table</h3>
+        <form onsubmit="handleDemoSubmit(event, 'Table reserved at Copper Bean Roastery! Fresh coffee awaits.')" class="space-y-4">
+          <div class="grid grid-cols-2 gap-4">
+            <input type="text" required placeholder="Guest Name" class="px-4 py-3 rounded-xl bg-obsidian border border-copper/30 text-sm text-ivory" />
+            <select class="px-4 py-3 rounded-xl bg-obsidian border border-copper/30 text-sm text-ivory">
+              <option>2 Guests</option>
+              <option>4 Guests</option>
+              <option>6 Guests (Work Table)</option>
+            </select>
+          </div>
+          <button type="submit" class="w-full py-3 rounded-xl btn-copper text-xs uppercase tracking-wider">Book Table</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       PAGE 6: BOUTIQUE MOTEL & STAY ("THE HIGHWAY HEARTH MOTEL")
+       ======================================================================== -->
+  <section id="page-motel" class="page-view min-h-screen bg-[#141311] text-ivory">
+    <div class="bg-gradient-to-b from-[#25211A] to-[#141311] border-b border-copper/25 py-16 px-4 sm:px-6 lg:px-8">
+      <div class="max-w-6xl mx-auto grid lg:grid-cols-12 gap-10 items-center">
+        <div class="lg:col-span-7 space-y-4">
+          <span class="inline-block px-3.5 py-1 rounded-full bg-copper/20 text-copper-light text-xs font-semibold uppercase tracking-wider">Boutique Motor Lodge • NH-52</span>
+          <h1 class="font-serif text-4xl sm:text-5xl font-bold leading-tight">
+            Rest Easy at <span class="text-copper-foil italic">The Highway Hearth.</span>
+          </h1>
+          <p class="text-sm sm:text-base text-ivory/75 max-w-xl">
+            Mid-century modern traveler suites, EV fast-charging bays, 24/7 diner comfort, and serene courtyard firepits.
+          </p>
+        </div>
+
+        <!-- Live Stay Rate Calculator -->
+        <div class="lg:col-span-5">
+          <div class="p-6 rounded-3xl bg-charcoal border border-copper/35 space-y-4 shadow-2xl">
+            <h3 class="font-serif text-xl font-bold text-copper-light">Instant Stay Estimator</h3>
+            <div class="space-y-3 text-xs">
+              <div>
+                <label class="block text-ivory/70 mb-1">Select Suite Category</label>
+                <select id="motel-room-rate" onchange="calculateMotelStay()" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-copper/30 text-ivory">
+                  <option value="3200">Classic Traveler Queen (₹3,200 / night)</option>
+                  <option value="4800">Copper Courtyard King (₹4,800 / night)</option>
+                  <option value="6500">Hearthside Family Suite (₹6,500 / night)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-ivory/70 mb-1">Number of Nights</label>
+                <input id="motel-nights" type="number" min="1" max="14" value="2" onchange="calculateMotelStay()" oninput="calculateMotelStay()" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-copper/30 text-ivory" />
+              </div>
+              <div class="pt-2 border-t border-copper/20 flex items-center justify-between text-sm">
+                <span class="text-ivory/75">Estimated Total (incl. Breakfast):</span>
+                <span id="motel-total" class="text-xl font-extrabold text-copper-light">₹6,400</span>
+              </div>
+            </div>
+            <button onclick="showToast('Room reservation request confirmed! Check-in details sent.')" class="w-full py-3 rounded-xl btn-copper text-xs uppercase tracking-wider">Reserve Suite Now</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="max-w-6xl mx-auto py-16 px-4 sm:px-6 lg:px-8 grid sm:grid-cols-3 gap-6">
+      <div class="p-6 rounded-2xl bg-charcoal border border-copper/25">
+        <i class="fa-solid fa-charging-station text-2xl text-copper-light mb-3"></i>
+        <h3 class="font-bold text-lg">EV Fast Charging</h3>
+        <p class="text-xs text-ivory/70 mt-1.5">Dedicated 60kW DC fast chargers right outside your ground-floor suite door.</p>
+      </div>
+      <div class="p-6 rounded-2xl bg-charcoal border border-copper/25">
+        <i class="fa-solid fa-fire text-2xl text-copper-light mb-3"></i>
+        <h3 class="font-bold text-lg">Courtyard Firepits</h3>
+        <p class="text-xs text-ivory/70 mt-1.5">Unwind under the stars with complimentary herbal chai and acoustic evenings.</p>
+      </div>
+      <div class="p-6 rounded-2xl bg-charcoal border border-copper/25">
+        <i class="fa-solid fa-utensils text-2xl text-copper-light mb-3"></i>
+        <h3 class="font-bold text-lg">24/7 Traveler Diner</h3>
+        <p class="text-xs text-ivory/70 mt-1.5">Freshly cooked Indori poha, artisanal sandwiches, and late-night hot chocolate.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       JAVASCRIPT: MULTI-PAGE ROUTING & INTERACTIVE FEATURES
+       ======================================================================== -->
+  <script>
+    // ------------------------------------------------------------------------
+    // 1. MULTI-PAGE VIEW ROUTER
+    // ------------------------------------------------------------------------
+    function navigateTo(pageId) {
+      // Hide all pages
+      document.querySelectorAll('.page-view').forEach(section => {
+        section.classList.remove('active');
+      });
+
+      // Show selected page
+      const target = document.getElementById('page-' + pageId);
+      if (target) {
+        target.classList.add('active');
+      }
+
+      // Toggle between Main Navbar and Demo Switcher Top Bar
+      const mainNav = document.getElementById('main-navbar');
+      const demoBanner = document.getElementById('demo-switcher-banner');
+      const quickSelect = document.getElementById('quick-page-select');
+
+      if (pageId === 'home') {
+        mainNav.classList.remove('hidden');
+        demoBanner.classList.add('hidden');
+      } else {
+        mainNav.classList.add('hidden');
+        demoBanner.classList.remove('hidden');
+        if (quickSelect) quickSelect.value = pageId;
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function toggleMobileMenu() {
+      const menu = document.getElementById('mobile-menu');
+      menu.classList.toggle('hidden');
+    }
+
+    // ------------------------------------------------------------------------
+    // 2. TOAST NOTIFICATION & CLIPBOARD HELPER
+    // ------------------------------------------------------------------------
+    function showToast(message) {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = 'pointer-events-auto flex items-center gap-3 px-5 py-3.5 rounded-2xl bg-charcoal border border-copper text-ivory text-xs sm:text-sm shadow-2xl transition-all duration-300';
+      toast.innerHTML = `<i class="fa-solid fa-circle-check text-copper-light"></i><span>${message}</span>`;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(10px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 3400);
+    }
+
+    function copyText(text, successMsg) {
+      const tempInput = document.createElement('input');
+      tempInput.value = text;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      document.execCommand('copy');
+      document.body.removeChild(tempInput);
+      showToast(successMsg);
+    }
+
+    // ------------------------------------------------------------------------
+    // 3. FORM HANDLERS
+    // ------------------------------------------------------------------------
+    function handleMainInquiry(e) {
+      e.preventDefault();
+      e.target.reset();
+      showToast('Thank you! Ankita Jain (Azyra Studio) has received your project inquiry.');
+    }
+
+    function handleDemoSubmit(e, customMsg) {
+      e.preventDefault();
+      e.target.reset();
+      showToast(customMsg);
+    }
+
+    // ------------------------------------------------------------------------
+    // 4. STUDY PAGE: POMODORO TIMER & COURSE FILTER
+    // ------------------------------------------------------------------------
+    let timerSeconds = 25 * 60;
+    let timerInterval = null;
+
+    function updatePomodoroDisplay() {
+      const mins = String(Math.floor(timerSeconds / 60)).padStart(2, '0');
+      const secs = String(timerSeconds % 60).padStart(2, '0');
+      document.getElementById('pomodoro-display').textContent = `${mins}:${secs}`;
+    }
+
+    function startStudyTimer() {
+      if (timerInterval) return;
+      document.getElementById('pomodoro-status').textContent = 'Focus session in progress... Stay sharp!';
+      timerInterval = setInterval(() => {
+        if (timerSeconds > 0) {
+          timerSeconds--;
+          updatePomodoroDisplay();
+        } else {
+          clearInterval(timerInterval);
+          timerInterval = null;
+          showToast('25-minute study session complete! Take a short break.');
+        }
+      }, 1000);
+    }
+
+    function resetStudyTimer() {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      timerSeconds = 25 * 60;
+      updatePomodoroDisplay();
+      document.getElementById('pomodoro-status').textContent = 'Timer reset. Ready when you are.';
+    }
+
+    function filterCourses(category) {
+      document.querySelectorAll('.course-card').forEach(card => {
+        if (category === 'all' || card.dataset.category === category) {
+          card.style.display = 'flex';
+        } else {
+          card.style.display = 'none';
+        }
+      });
+    }
+
+    // ------------------------------------------------------------------------
+    // 5. BOUTIQUE PAGE: SHOPPING BAG LOGIC
+    // ------------------------------------------------------------------------
+    let boutiqueBag = [];
+
+    function addToBoutiqueBag(itemName, price) {
+      boutiqueBag.push({ itemName, price });
+      const total = boutiqueBag.reduce((sum, item) => sum + item.price, 0);
+      document.getElementById('boutique-count').textContent = boutiqueBag.length;
+      document.getElementById('boutique-total').textContent = total.toLocaleString('en-IN');
+      showToast(`Added "${itemName}" to your couture bag.`);
+    }
+
+    function checkoutBoutique() {
+      if (boutiqueBag.length === 0) {
+        showToast('Your couture bag is currently empty.');
+        return;
+      }
+      const total = boutiqueBag.reduce((sum, item) => sum + item.price, 0);
+      boutiqueBag = [];
+      document.getElementById('boutique-count').textContent = '0';
+      document.getElementById('boutique-total').textContent = '0';
+      showToast(`Order placed for ₹${total.toLocaleString('en-IN')}! Thank you for shopping Zari & Loom.`);
+    }
+
+    // ------------------------------------------------------------------------
+    // 6. MUSIC PAGE: WEB AUDIO API AMBIENT SYNTH PREVIEW
+    // ------------------------------------------------------------------------
+    function playSynthTrack(title, notes) {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
+        document.getElementById('now-playing-title').textContent = 'Playing: ' + title;
+        const indicator = document.getElementById('audio-indicator');
+        indicator.className = 'w-2.5 h-2.5 rounded-full bg-copper animate-ping';
+
+        notes.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = idx % 2 === 0 ? 'sine' : 'triangle';
+          osc.frequency.setValueAtTime(freq, ctx.currentTime + idx * 0.35);
+
+          gain.gain.setValueAtTime(0.001, ctx.currentTime + idx * 0.35);
+          gain.gain.exponentialRampToValueAtTime(0.12, ctx.currentTime + idx * 0.35 + 0.08);
+          gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + idx * 0.35 + 1.2);
+
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + idx * 0.35);
+          osc.stop(ctx.currentTime + idx * 0.35 + 1.25);
+        });
+
+        setTimeout(() => {
+          indicator.className = 'w-2.5 h-2.5 rounded-full bg-ivory/30';
+        }, 2400);
+      } catch (err) {
+        showToast('Audio preview triggered: ' + title);
+      }
+    }
+
+    // ------------------------------------------------------------------------
+    // 7. CAFE MENU FILTER & MOTEL RATE CALCULATOR
+    // ------------------------------------------------------------------------
+    function filterCafe(type) {
+      document.querySelectorAll('.cafe-item').forEach(item => {
+        item.style.display = (type === 'all' || item.dataset.type === type) ? 'block' : 'none';
+      });
+    }
+
+    function calculateMotelStay() {
+      const rate = Number(document.getElementById('motel-room-rate').value || 3200);
+      const nights = Math.max(1, Number(document.getElementById('motel-nights').value || 1));
+      const total = rate * nights;
+      document.getElementById('motel-total').textContent = '₹' + total.toLocaleString('en-IN');
+    }
+  </script>
+</body>
+</html>
+```
